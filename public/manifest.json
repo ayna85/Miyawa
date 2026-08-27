@@ -1,0 +1,17 @@
+{
+  "short_name": "Miyawa",
+  "name": "Miyawa · MA'ED Salt Records & Spreadsheet",
+  "description": "Production-ready offline-first spreadsheet with Ethiopian Calendar & Firestore Sync",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192 512x512"
+    }
+  ],
+  "start_url": "./",
+  "background_color": "#16a34a",
+  "theme_color": "#16a34a",
+  "display": "standalone",
+  "orientation": "any"
+}

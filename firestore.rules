@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if the requesting user matches the document user
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // User-scoped private database trees
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      
+      // Tables collection (and all subcollections such as records)
+      match /tables/{tableId} {
+        allow read, write: if isOwner(userId);
+        
+        match /records/{recordId} {
+          allow read, write: if isOwner(userId);
+        }
+
+        match /{allChildren=**} {
+          allow read, write: if isOwner(userId);
+        }
+      }
+
+      // Legacy files collection
+      match /files/{fileId} {
+        allow read, write: if isOwner(userId);
+        
+        match /{allChildren=**} {
+          allow read, write: if isOwner(userId);
+        }
+      }
+      
+      // Top-level records collection
+      match /records/{recordId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Folders collection
+      match /folders/{folderId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Recycle bin (soft-deleted items)
+      match /recycleBin/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Backups collection
+      match /backups/{backupId} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // File history collection
+      match /fileHistory/{historyId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Any nested subcollections under user's document
+      match /{allSubcollections=**} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+    
+    // Deny all other unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
